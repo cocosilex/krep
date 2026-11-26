@@ -7,9 +7,9 @@
 (source
  (github cocosilex/krep))
 
-(authors "Author Name <author@example.com>")
+(authors "cocosilex, Kamagyu")
 
-(maintainers "Maintainer Name <maintainer@example.com>")
+(maintainers "cocosilex, Kamagyu")
 
 (license MIT)
 
