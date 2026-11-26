@@ -1,0 +1,4 @@
+(executable
+ (public_name krep)
+ (name main)
+ (libraries krep))
