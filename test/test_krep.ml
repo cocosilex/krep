@@ -78,6 +78,18 @@ let test_last_letters () =
   assert (Regex.last_letters (Regex.Concat_l (Regex.Letter_l 1, Regex.Or_l (Regex.Letter_l 2, Regex.Epsilon_l))) = [1; 2]);
   assert (match Regex.last_letters Regex.Any_letter_l with exception Regex.All_Letters -> true | _ -> false)
 
+let test_pair_factors () =
+  let norm l = List.sort_uniq compare l in
+  assert (norm (Regex.pair_factors Regex.Empty_l) = []);
+  assert (norm (Regex.pair_factors Regex.Epsilon_l) = []);
+  assert (norm (Regex.pair_factors (Regex.Letter_l 0)) = []);
+  assert (norm (Regex.pair_factors (Regex.Or_l (Regex.Letter_l 0, Regex.Letter_l 1))) = []);
+  assert (norm (Regex.pair_factors (Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1))) = [(0, 1)]);
+  assert (norm (Regex.pair_factors (Regex.Star_l (Regex.Letter_l 0))) = [(0, 0)]);
+  assert (norm (Regex.pair_factors (Regex.Concat_l (Regex.Star_l (Regex.Letter_l 0), Regex.Letter_l 1))) = [(0, 0); (0, 1)]);
+  assert (norm (Regex.pair_factors (Regex.Concat_l (Regex.Letter_l 0, Regex.Concat_l (Regex.Or_l (Regex.Letter_l 1, Regex.Epsilon_l), Regex.Letter_l 2)))) = [(0, 1); (0, 2); (1, 2)]);
+  assert (norm (Regex.pair_factors (Regex.Star_l (Regex.Or_l (Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1), Regex.Letter_l 2)))) = [(0, 1); (1, 0); (1, 2); (2, 0); (2, 2)])
+
 let () =
   run "test_parse_rpn" test_parse_rpn;
   run "test_linearise" test_linearise;
