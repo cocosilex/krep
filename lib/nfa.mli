@@ -10,4 +10,4 @@ type nfa = {
 
 val of_lin_regex : lin_regex -> int -> nfa
 val decode : nfa -> char array -> nfa 
-val of_regex : regex -> int -> nfa
+val glushkov : regex -> int -> nfa

@@ -15,8 +15,6 @@ type lin_regex =
   | Epsilon_l
   | Empty_l
 
-exception Parsing_Error
-val parse : string -> (regex * int)
 val linearise : regex -> int -> (lin_regex * char array)
 
 val is_empty : lin_regex -> bool

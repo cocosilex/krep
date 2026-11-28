@@ -34,7 +34,7 @@ let decode (local : nfa) (chars : char array) : nfa =
       | [] -> ()
       | targets ->
         if chars.(j) = '.' then
-          for code = 0 to 255 do
+          for code = 0 to letters_c - 1 do
             delta.(i).(code) <- targets @ delta.(i).(code)
           done
         else
@@ -44,7 +44,7 @@ let decode (local : nfa) (chars : char array) : nfa =
   done;
   { local with letters_c; delta }
 
-let of_regex (re : regex) (n : int) : nfa =
+let glushkov (re : regex) (n : int) : nfa =
   let lr, chars = linearise re n in
   decode (of_lin_regex lr n) chars
     

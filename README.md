@@ -1,7 +1,7 @@
 # krep
-grep like tool implemented in OCaml using Glushkov automatons.
+krep is a grep like tool implemented in OCaml using Glushkov automatons.
 
-## Build && Install
+## Build & Install
 Deps :
 - ocaml
 - dune
