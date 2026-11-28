@@ -12,11 +12,9 @@ type lin_regex =
   | Concat_l of lin_regex * lin_regex
   | Or_l of lin_regex * lin_regex
   | Star_l of lin_regex
-  | Any_letter_l
   | Epsilon_l
   | Empty_l
 
-exception All_Letters
 exception Parsing_Error
 
 let parse (input : string) : regex * int =
@@ -42,8 +40,10 @@ let parse (input : string) : regex * int =
           let e2 = Stack.pop s in
           Stack.push (Or (e2, e1)) s
         | '.' ->
+          incr l_c;
           Stack.push Any_letter s
-        | c -> incr l_c ;
+        | c ->
+          incr l_c ;
           Stack.push (Letter c) s
       done;
       (Stack.pop s, !l_c)
@@ -57,7 +57,10 @@ let linearise (r: regex) (n :int) : (lin_regex * char array) =
   let rec _rebuild r = match r with
     | Epsilon -> Epsilon_l
     | Empty -> Empty_l
-    | Any_letter -> Any_letter_l
+    | Any_letter ->
+      a.(!c) <- '.';
+      incr c;
+      Letter_l (!c - 1)
     | Letter i -> a.(!c) <- i ; incr c; Letter_l (!c - 1)
     | Star sr -> Star_l (_rebuild sr)
     | Or (r1,r2) ->
@@ -72,12 +75,12 @@ let linearise (r: regex) (n :int) : (lin_regex * char array) =
 
 let rec is_empty (lr: lin_regex) : bool = match lr with
   | Empty_l -> true
-  | Epsilon_l | Letter_l _ | Any_letter_l | Star_l _ -> false
+  | Epsilon_l | Letter_l _ | Star_l _ -> false
   | Concat_l (r1,r2) -> is_empty r1 || is_empty r2
   | Or_l (r1,r2) -> is_empty r1 && is_empty r2
 
 let rec eps_in (lr: lin_regex) : bool = match lr with
-  | Empty_l | Letter_l _ | Any_letter_l -> false
+  | Empty_l | Letter_l _  -> false
   | Epsilon_l | Star_l _ -> true
   | Concat_l (r1,r2) -> eps_in r1 && eps_in r2
   | Or_l (r1, r2) -> eps_in r1 || eps_in r2
@@ -85,7 +88,6 @@ let rec eps_in (lr: lin_regex) : bool = match lr with
 let rec first_letters (lr: lin_regex) : int list = match lr with
   | Epsilon_l | Empty_l -> []
   | Letter_l i -> [i]
-  | Any_letter_l -> raise All_Letters
   | Or_l (r1, r2) -> (first_letters r1) @ (first_letters r2)
   | Concat_l (r1, r2) ->
     (* if is_empty r1 || is_empty r2 then [] Should not happen as parse does not create any Empty *)
@@ -96,7 +98,6 @@ let rec first_letters (lr: lin_regex) : int list = match lr with
 let rec last_letters (lr: lin_regex) : int list = match lr with
   | Epsilon_l | Empty_l -> []
   | Letter_l i -> [i]
-  | Any_letter_l -> raise All_Letters
   | Or_l (r1, r2) -> (last_letters r1) @ (last_letters r2)
   | Concat_l (r1, r2) ->
     (* if is_empty r1 || is_empty r2 then [] Should not happen as parse does not create any Empty *)
@@ -110,7 +111,7 @@ let rec pair_factors (lr : lin_regex) : (int * int) list =
   List.concat_map (fun i -> List.map (fun j -> (i, j)) l2) l1
   in
   match lr with
-  | Epsilon_l | Empty_l | Letter_l _ | Any_letter_l -> []
+  | Epsilon_l | Empty_l | Letter_l _  -> []
   | Or_l (r1, r2) -> pair_factors r1 @ pair_factors r2
   | Concat_l (r1, r2) ->
     pair_factors r1 @ pair_factors r2 @ product  (last_letters r1) (first_letters r2)
