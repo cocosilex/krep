@@ -60,8 +60,14 @@ let linearise (r: regex) (n :int) : (lin_regex * char array) =
     | Any_letter -> Any_letter_l
     | Letter i -> a.(!c) <- i ; incr c; Letter_l (!c - 1)
     | Star sr -> Star_l (_rebuild sr)
-    | Or (r1,r2) -> Or_l (_rebuild r1, _rebuild r2)
-    | Concat (r1,r2) -> Concat_l (_rebuild r1, _rebuild r2)
+    | Or (r1,r2) ->
+      let l1 = _rebuild r1 in
+      let l2 = _rebuild r2 in
+      Or_l (l1, l2)
+    | Concat (r1,r2) ->
+      let l1 = _rebuild r1 in
+      let l2 = _rebuild r2 in
+      Concat_l (l1, l2)
   in (_rebuild r, a)
 
 let rec is_empty (lr: lin_regex) : bool = match lr with

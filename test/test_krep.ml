@@ -22,6 +22,16 @@ let test_parse_rpn () =
   assert (Regex.parse "a*b?@" = (Regex.Concat (Regex.Star (Regex.Letter 'a'), Regex.Or (Regex.Letter 'b', Regex.Epsilon)), 2));
   assert (Regex.parse ".*a@b@a@.*@" = (Regex.Concat (Regex.Concat (Regex.Concat (Regex.Concat (Regex.Star Regex.Any_letter, Regex.Letter 'a'), Regex.Letter 'b'), Regex.Letter 'a'), Regex.Star Regex.Any_letter), 3))
 
+let test_linearise () =
+  assert (Regex.linearise Regex.Epsilon 0 = (Regex.Epsilon_l, [||]));
+  assert (Regex.linearise Regex.Empty 0 = (Regex.Empty_l, [||]));
+  assert (Regex.linearise Regex.Any_letter 0 = (Regex.Any_letter_l, [||]));
+  assert (Regex.linearise (Regex.Letter 'a') 1 = (Regex.Letter_l 0, [|'a'|]));
+  assert (Regex.linearise (Regex.Concat (Regex.Letter 'a', Regex.Letter 'b')) 2 = (Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1), [|'a'; 'b'|]));
+  assert (Regex.linearise (Regex.Or (Regex.Letter 'a', Regex.Letter 'a')) 2 = (Regex.Or_l (Regex.Letter_l 0, Regex.Letter_l 1), [|'a'; 'a'|]));
+  assert (Regex.linearise (Regex.Star (Regex.Or (Regex.Concat (Regex.Letter 'a', Regex.Letter 'b'), Regex.Letter 'c'))) 3 = (Regex.Star_l (Regex.Or_l (Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1), Regex.Letter_l 2)), [|'a'; 'b'; 'c'|]));
+  assert (Regex.linearise (Regex.Concat (Regex.Star Regex.Any_letter, Regex.Concat (Regex.Letter 'a', Regex.Letter 'b'))) 2 = (Regex.Concat_l (Regex.Star_l Regex.Any_letter_l, Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1)), [|'a'; 'b'|]))
+
 let test_is_empty () =
   assert (Regex.is_empty Regex.Empty_l = true);
   assert (Regex.is_empty Regex.Epsilon_l = false);
@@ -70,6 +80,7 @@ let test_last_letters () =
 
 let () =
   run "test_parse_rpn" test_parse_rpn;
+  run "test_linearise" test_linearise;
   run "test_is_empty" test_is_empty;
   run "test_eps_in" test_eps_in;
   run "test_first_letters" test_first_letters;
