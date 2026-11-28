@@ -26,5 +26,5 @@ val eps_in : lin_regex -> bool
 exception All_Letters
 val first_letters : lin_regex -> int list
 val last_letters : lin_regex -> int list
-val l2_factors : lin_regex -> (int * int) list
+(* val l2_factors : lin_regex -> (int * int) list *)
 
