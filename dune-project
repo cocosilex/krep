@@ -1,4 +1,4 @@
-(lang dune 3.23)
+(lang dune 3.25)
 
 (name krep)
 
@@ -16,4 +16,4 @@
 (package
  (name krep)
  (synopsis "Ocaml command-line search tool")
- (depends ocaml))
+ (depends ocaml dune cmdliner))

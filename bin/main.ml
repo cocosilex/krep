@@ -1,33 +1,26 @@
-let process_line line =
-  Printf.printf "%s\n%!" line
+open Cmdliner
 
-let process input =
-  try
-    while true do
-      let line = Stdlib.input_line input in
-      process_line line
-    done
-  with End_of_file -> ()
+let regex_arg =
+    let doc = "Regular expression to match with." in
+    Arg.(required & pos 0 (some string) None & info [] ~docv:"PATTERN" ~doc)
 
-let main () =
-  (* Check that regex is in the first arg, else fail with code 1 *)
-  let argc = Array.length Sys.argv in
-  if argc < 2 || argc > 3 then begin
-    Printf.printf "Usage : %s regex [file]\n%!" Sys.argv.(0);
-    exit 1
-  end;
-  (* If there is a second arg try to read that file, else stop *)
-  let input =
-    if (argc = 3) then begin
-      Stdlib.open_in Sys.argv.(2)
-    end else
-      Stdlib.stdin
-  in
-  Printf.printf
-    "* Regexp you entered is '%s'\n* Reading from %s\n\n%!"
-    Sys.argv.(1)
-    (if argc = 3 then Sys.argv.(2) else "stdin");
-  process input;
-  if argc = 3 then Stdlib.close_in input
+let input_arg =
+    let doc = "Input file path (reads stdin if omitted)." in
+    Arg.(value & pos 1 (some string) None & info [] ~docv:"FILE" ~doc)
 
-let () = main ()
+let slow_arg =
+    let doc = "Use backtracking instead of faster methods." in
+    Arg.(value & flag & info ["slow"] ~doc)
+
+let run_krep pattern file (slow: bool) =
+    Printf.printf "pattern=%s file=%s\n" pattern
+      (Option.value ~default:"<stdin>" file);
+    Ok ()
+
+let cmd =
+    let doc = "Search text using a regular expression, grep like using Glushkov automatons." in
+    let info = Cmd.info "krep" ~doc in
+    let term = Term.(const run_krep $ regex_arg $ input_arg $ slow_arg) in
+    Cmd.v info term
+
+let () = exit (Cmd.eval_result cmd)
