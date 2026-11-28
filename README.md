@@ -1,14 +1,19 @@
 # krep
 grep like tool implemented in OCaml using Glushkov automatons.
 
-## Install
-Run `dune install` then you can use the package by running `krep`.
+## Build && Install
+Deps :
+- ocaml
+- dune
 
-## Build (dev)
+### Install 
+Run `dune install` (it builds and install the project) then you can use the package by running `krep`.
+
+### Build (dev)
 Run `dune build`, you can then run it with `./_build/default/bin/main.exe`.
 
 ## regex
-All regex use postfix operators.
+All regexes use postfix operators.
 
 Here is a list of the authorized operators :
 - Concatenation with `@`

@@ -12,7 +12,6 @@ type lin_regex =
   | Concat_l of lin_regex * lin_regex
   | Or_l of lin_regex * lin_regex
   | Star_l of lin_regex
-  | Any_letter_l
   | Epsilon_l
   | Empty_l
 
@@ -23,7 +22,6 @@ val linearise : regex -> int -> (lin_regex * char array)
 val is_empty : lin_regex -> bool
 val eps_in : lin_regex -> bool
 
-exception All_Letters
 val first_letters : lin_regex -> int list
 val last_letters : lin_regex -> int list
 val pair_factors : lin_regex -> (int * int) list
