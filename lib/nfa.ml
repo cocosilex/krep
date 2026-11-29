@@ -62,7 +62,7 @@ let delta_hat_star (aut : nfa) (s : char list) : bool =
         | [] -> ()
         | h :: t ->
             let new_states = Array.make aut.state_c false in
-                for i = 0 to aut.state_c do
+                for i = 0 to aut.state_c - 1 do
                   if states.(i) then
                     Utils.array_or (delta_hat aut i h) new_states
                 done;
@@ -72,6 +72,7 @@ let delta_hat_star (aut : nfa) (s : char list) : bool =
     let start_states = Array.make aut.state_c false in
         try
           Utils.insert_list_in_array start_states aut.initials;
+          if Utils.array_intersect start_states aut.finals then raise Final;
           _explore start_states s;
           false
         with Final -> true

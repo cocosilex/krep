@@ -1,4 +1,5 @@
 open Cmdliner
+open Krep
 
 let regex_arg =
     let doc = "Regular expression to match with." in
@@ -9,13 +10,8 @@ let input_arg =
         Arg.(value & pos 1 (some string) None & info [] ~docv:"FILE" ~doc)
 
 let slow_arg =
-    let doc = "Use backtracking instead of faster methods." in
+    let doc = "Use regular graph exploration instead of faster methods." in
         Arg.(value & flag & info [ "slow" ] ~doc)
-
-let run_krep pattern file (slow : bool) =
-    Printf.printf "pattern=%s file=%s\n" pattern
-      (Option.value ~default:"<stdin>" file);
-    Ok ()
 
 let cmd =
     let doc =
@@ -23,7 +19,9 @@ let cmd =
          automatons."
     in
     let info = Cmd.info "krep" ~doc in
-    let term = Term.(const run_krep $ regex_arg $ input_arg $ slow_arg) in
+    let term =
+        Term.(const Krep.Runner.run_krep $ regex_arg $ input_arg $ slow_arg)
+    in
         Cmd.v info term
 
 let () = exit (Cmd.eval_result cmd)

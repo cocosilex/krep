@@ -29,3 +29,5 @@ let rec insert_list_in_array (a : bool array) (l : int list) : unit =
     | h :: t ->
         a.(h) <- true;
         insert_list_in_array a t
+
+let string_to_list (s : string) = List.init (String.length s) (String.get s)
