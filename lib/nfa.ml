@@ -161,3 +161,8 @@ let bit_delta_hat_star (aut : bit_nfa) (s : char list) : bool =
           _explore !start_states s;
           false
         with Final -> true
+
+let build_fast_automata (re : regex) (n : int) :
+    bit_nfa (* NOTE: type should change with lazy dfa *) =
+    if n > 62 then failwith "too many letters: not yet implemented"
+    else bit_glushkov re n
