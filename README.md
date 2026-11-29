@@ -29,3 +29,4 @@ Here is a list of the authorized operators :
 - Kleene star with `*`
 - Optional with `?` (appear 0 or 1 times)
 - Any letter with `.`
+- One or more time with `+`
