@@ -7,7 +7,7 @@ Deps :
 - `dune`
 - `cmdliner`
 
-To install deps use `opam install . --deps-only`
+To install deps use `opam install . --deps-only`.
 
 ### Install 
 Run `dune build --profile release && dune install` (it builds and install the project) then you can use the package by running `krep`.
@@ -16,14 +16,14 @@ Run `dune build --profile release && dune install` (it builds and install the pr
 Run `dune build`, you can then run it with `./_build/default/bin/main.exe`.
 
 ### Testing
-You can run implemented test by using `dune test`.
+You can run implemented tests by using `dune test`.
 
 ## Writing regexes
 Regex use infix notation by default, you can switch to reverse polish notation with `--rpn`.
 
 You can escape special symbols by writing `\<symbol>`, pay attention to bash interpretation if using double quotes.
 
-Here is a list of the authorized operators :
+List of the authorized operators :
 - Concatenation with `@`
 - Or with `|`
 - Kleene star with `*`

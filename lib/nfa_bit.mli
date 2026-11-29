@@ -28,5 +28,5 @@ val bit_glushkov : regex -> int -> bit_nfa
 
 exception Final
 
-val bit_delta_hat_star : int -> bit_nfa -> char list -> bool
+val bit_delta_hat_star : int -> bit_nfa -> string -> bool
 val build_fast_automata : regex -> int -> bit_nfa

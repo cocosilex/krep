@@ -157,29 +157,25 @@ let bit_glushkov (re : regex) (n : int) : bit_nfa =
 let _bit_delta_hat (aut : bit_nfa) (i : int) (c : char) : bitmask =
     aut.delta.(i).(Char.code c)
 
-let bit_delta_hat_star (n : int) (aut : bit_nfa) (s : char list) : bool =
-    let rec _explore (states : bitmask) (ss : char list) : unit =
-        match ss with
-        | [] -> ()
-        | h :: t ->
-            let new_states = ref (bzero (n + 1)) in
-                for i = 0 to aut.state_c - 1 do
-                  if b_is_active i states then
-                    new_states := bor !new_states (_bit_delta_hat aut i h)
-                done;
-                if b_is_non_empty_intersection !new_states aut.finals then
-                  raise Final
-                else begin
-                  new_states := bor !new_states aut.initials;
-                  _explore !new_states t
-                end
-    in
-    let start_states = ref (bzero (n + 1)) in
+let bit_delta_hat_star (n : int) (aut : bit_nfa) (s : string) : bool =
+    let states = ref (bzero (n + 1)) in
         try
-          start_states := bor !start_states aut.initials;
-          if b_is_non_empty_intersection !start_states aut.finals then
-            raise Final;
-          _explore !start_states s;
+          states := bor !states aut.initials;
+          if b_is_non_empty_intersection !states aut.finals then raise Final;
+
+          String.iter
+            (fun c ->
+              let new_states = ref (bzero (n + 1)) in
+                  for i = 0 to aut.state_c - 1 do
+                    if b_is_active i !states then
+                      new_states := bor !new_states (_bit_delta_hat aut i c)
+                  done;
+                  if b_is_non_empty_intersection !new_states aut.finals then
+                    raise Final
+                  else begin
+                    states := bor !new_states aut.initials
+                  end)
+            s;
           false
         with Final -> true
 

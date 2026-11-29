@@ -16,13 +16,12 @@ let process_slow input (f : nfa -> char list -> bool) (aut : nfa) : unit =
       done
     with End_of_file -> ()
 
-let process_line_bitwise (line : string) (f : bit_nfa -> char list -> bool)
+let process_line_bitwise (line : string) (f : bit_nfa -> string -> bool)
     (aut : bit_nfa) : unit =
-    if f aut (Utils.string_to_list line) then Printf.printf "%s\n%!" line
-    else ()
+    if f aut line then Printf.printf "%s\n%!" line else ()
 
-let process_bitwise input (f : bit_nfa -> char list -> bool) (aut : bit_nfa) :
-    unit =
+let process_bitwise input (f : bit_nfa -> string -> bool) (aut : bit_nfa) : unit
+    =
     try
       while true do
         let line = Stdlib.input_line input in
