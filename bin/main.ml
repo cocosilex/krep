@@ -13,6 +13,10 @@ let slow_arg =
     let doc = "Use regular graph exploration instead of faster methods." in
         Arg.(value & flag & info [ "slow" ] ~doc)
 
+let rpn_arg =
+    let doc = "Use reverse polish notation instead of infix notation." in
+        Arg.(value & flag & info [ "rpn"; "reverse-polish-notation" ] ~doc)
+
 let cmd =
     let doc =
         "Search text using a regular expression, grep like using Glushkov \
@@ -20,7 +24,9 @@ let cmd =
     in
     let info = Cmd.info "krep" ~doc in
     let term =
-        Term.(const Krep.Runner.run_krep $ regex_arg $ input_arg $ slow_arg)
+        Term.(
+          const Krep.Runner.run_krep $ regex_arg $ input_arg $ slow_arg
+          $ rpn_arg)
     in
         Cmd.v info term
 

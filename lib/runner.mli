@@ -1,1 +1,1 @@
-val run_krep : string -> string option -> bool -> (unit, string) result
+val run_krep : string -> string option -> bool -> bool -> (unit, string) result

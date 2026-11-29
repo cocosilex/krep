@@ -18,8 +18,8 @@ Run `dune build`, you can then run it with `./_build/default/bin/main.exe`.
 ### Testing
 You can run implemented test by using `dune test`.
 
-## regex
-All regexes use postfix operators.
+## Writing regexes
+Regex use infix notation by default, you can switch to reverse polish notation with `--rpn`.
 
 Here is a list of the authorized operators :
 - Concatenation with `@`

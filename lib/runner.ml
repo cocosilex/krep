@@ -15,10 +15,14 @@ let process input (f : nfa -> char list -> bool) (aut : nfa) : unit =
       done
     with End_of_file -> ()
 
-let run_krep pattern file (slow : bool) =
+let run_krep pattern file (slow : bool) (rpn : bool) =
     try
       begin
-        let re, letters_c = Parser.parse pattern in
+        let re, letters_c =
+            begin if not rpn then Parser.parse_infix pattern
+            else Parser.parse_rpn pattern
+            end
+        in
         let aut = Nfa.glushkov re letters_c in
         let open_file =
             match file with None -> Stdlib.stdin | Some s -> Stdlib.open_in s
