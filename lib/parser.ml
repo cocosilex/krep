@@ -11,7 +11,7 @@ let parse_rpn (input : string) : regex * int =
         else
           begin try
             for i = 0 to n - 1 do
-              match String.get input i with
+              match input.[i] with
               | '*' ->
                   let e1 = Stack.pop s in
                       Stack.push (Star e1) s
