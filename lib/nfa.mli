@@ -9,7 +9,7 @@ type nfa = {
   }
 
 val of_lin_regex : lin_regex -> int -> nfa
-val decode : nfa -> char array -> nfa
+val decode : nfa -> g_char array -> nfa
 val glushkov : regex -> int -> nfa
 
 exception Final

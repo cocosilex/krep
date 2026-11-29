@@ -7,6 +7,8 @@ type regex =
     | Epsilon
     | Empty
 
+type g_char = G_Any_char | G_char of char
+
 type lin_regex =
     | Letter_l of int
     | Concat_l of lin_regex * lin_regex
@@ -15,19 +17,19 @@ type lin_regex =
     | Epsilon_l
     | Empty_l
 
-let linearise (r : regex) (n : int) : lin_regex * char array =
-    let a = Array.make n ' ' in
+let linearise (r : regex) (n : int) : lin_regex * g_char array =
+    let a = Array.make n G_Any_char in
     let c = ref 0 in
     let rec _rebuild r =
         match r with
         | Epsilon -> Epsilon_l
         | Empty -> Empty_l
         | Any_letter ->
-            a.(!c) <- '.';
+            (* a.(!c) <- G_Any_char; *)
             incr c;
             Letter_l (!c - 1)
         | Letter i ->
-            a.(!c) <- i;
+            a.(!c) <- G_char i;
             incr c;
             Letter_l (!c - 1)
         | Star sr -> Star_l (_rebuild sr)

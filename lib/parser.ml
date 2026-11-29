@@ -64,24 +64,32 @@ let lexer (input : string) : token list =
     let tokens = ref [] in
     let n = String.length input in
     let prev = ref None in
+    let escaped = ref false in
+    let emit tok =
+        begin match !prev with
+        | Some p when can_end p && can_begin tok ->
+            (* Prevents from putting Concat between '(' and 'a' for instance *)
+            tokens := TConcat :: !tokens
+        | _ -> ()
+        end;
+        tokens := tok :: !tokens;
+        prev := Some tok
+    in
         for i = 0 to n - 1 do
-          let tok =
-              match input.[i] with
-              | '.' -> TAny
-              | '|' -> TOr
-              | '*' -> TStar
-              | '(' -> TLParen
-              | ')' -> TRParen
-              | c -> TChar c
-          in
-              begin match !prev with
-              | Some p when can_end p && can_begin tok ->
-                  (* Prevents from putting Concat between '(' and 'a' for instance *)
-                  tokens := TConcat :: !tokens
-              | _ -> ()
-              end;
-              tokens := tok :: !tokens;
-              prev := Some tok
+          let ch = input.[i] in
+              if !escaped then begin
+                escaped := false;
+                emit (TChar ch)
+              end
+              else
+                match input.[i] with
+                | '\\' -> escaped := true
+                | '.' -> emit TAny
+                | '|' -> emit TOr
+                | '*' -> emit TStar
+                | '(' -> emit TLParen
+                | ')' -> emit TRParen
+                | c -> emit (TChar c)
         done;
         List.rev !tokens
 

@@ -3,13 +3,16 @@ open Krep
 let test_linearise () =
     assert (Regex.linearise Regex.Epsilon 0 = (Regex.Epsilon_l, [||]));
     assert (Regex.linearise Regex.Empty 0 = (Regex.Empty_l, [||]));
-    assert (Regex.linearise (Regex.Letter 'a') 1 = (Regex.Letter_l 0, [| 'a' |]));
+    assert (
+      Regex.linearise (Regex.Letter 'a') 1 = (Regex.Letter_l 0, [| G_char 'a' |]));
     assert (
       Regex.linearise (Regex.Concat (Regex.Letter 'a', Regex.Letter 'b')) 2
-      = (Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1), [| 'a'; 'b' |]));
+      = ( Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1),
+          [| G_char 'a'; G_char 'b' |] ));
     assert (
       Regex.linearise (Regex.Or (Regex.Letter 'a', Regex.Letter 'a')) 2
-      = (Regex.Or_l (Regex.Letter_l 0, Regex.Letter_l 1), [| 'a'; 'a' |]));
+      = ( Regex.Or_l (Regex.Letter_l 0, Regex.Letter_l 1),
+          [| G_char 'a'; G_char 'a' |] ));
     assert (
       Regex.linearise
         (Regex.Star
@@ -21,7 +24,7 @@ let test_linearise () =
             (Regex.Or_l
                ( Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1),
                  Regex.Letter_l 2 )),
-          [| 'a'; 'b'; 'c' |] ))
+          [| G_char 'a'; G_char 'b'; G_char 'c' |] ))
 
 let test_is_empty () =
     assert (Regex.is_empty Regex.Empty_l = true);

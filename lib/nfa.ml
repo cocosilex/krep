@@ -28,21 +28,22 @@ let of_lin_regex (lr : lin_regex) (n : int) : nfa =
     { state_c; letters_c = n; initials = [ n ]; finals; delta }
 
 (* Switch back to char *)
-let decode (local : nfa) (chars : char array) : nfa =
+let decode (local : nfa) (chars : g_char array) : nfa =
     let letters_c = 256 in
     let delta = Array.make_matrix local.state_c letters_c [] in
         for i = 0 to local.state_c - 1 do
           for j = 0 to local.letters_c - 1 do
             match local.delta.(i).(j) with
             | [] -> ()
-            | targets ->
-                if chars.(j) = '.' then
-                  for code = 0 to letters_c - 1 do
-                    delta.(i).(code) <- targets @ delta.(i).(code)
-                  done
-                else
-                  let code = Char.code chars.(j) in
+            | targets -> (
+                match chars.(j) with
+                | G_Any_char ->
+                    for code = 0 to letters_c - 1 do
                       delta.(i).(code) <- targets @ delta.(i).(code)
+                    done
+                | G_char c ->
+                    let code = Char.code c in
+                        delta.(i).(code) <- targets @ delta.(i).(code))
           done
         done;
         { local with letters_c; delta }
