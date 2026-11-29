@@ -41,15 +41,13 @@ let run_krep pattern file (slow : bool) (rpn : bool) =
         let open_file =
             match file with None -> Stdlib.stdin | Some s -> Stdlib.open_in s
         in
-            if not slow then
-              begin if letters_c > 62 then (
-                print_endline "Too many letters: not yet implemented.";
-                Ok ())
-              else
-                let aut = Nfa_bit.bit_glushkov re letters_c in
-                    process_bitwise open_file Nfa_bit.bit_delta_hat_star aut;
-                    Ok ()
-              end
+            if not slow then begin
+              let aut = Nfa_bit.bit_glushkov re letters_c in
+                  process_bitwise open_file
+                    (Nfa_bit.bit_delta_hat_star letters_c)
+                    aut;
+                  Ok ()
+            end
             else begin
               let aut = Nfa_slow.glushkov re letters_c in
                   process_slow open_file Nfa_slow.delta_hat_star aut;
