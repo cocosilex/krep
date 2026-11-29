@@ -67,7 +67,10 @@ let delta_hat_star (aut : nfa) (s : char list) : bool =
                     Utils.array_or (delta_hat aut i h) new_states
                 done;
                 if Utils.array_intersect new_states aut.finals then raise Final
-                else _explore new_states t
+                else begin
+                    Utils.insert_list_in_array new_states aut.initials;
+                    _explore new_states t
+                end
     in
     let start_states = Array.make aut.state_c false in
         try
