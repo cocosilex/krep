@@ -1,5 +1,6 @@
 open Parser
-open Nfa
+open Nfa_bit
+open Nfa_slow
 open Utils
 
 let process_line_slow (line : string) (f : nfa -> char list -> bool) (aut : nfa)
@@ -45,13 +46,13 @@ let run_krep pattern file (slow : bool) (rpn : bool) =
                 print_endline "Too many letters: not yet implemented.";
                 Ok ())
               else
-                let aut = Nfa.bit_glushkov re letters_c in
-                    process_bitwise open_file Nfa.bit_delta_hat_star aut;
+                let aut = Nfa_bit.bit_glushkov re letters_c in
+                    process_bitwise open_file Nfa_bit.bit_delta_hat_star aut;
                     Ok ()
               end
             else begin
-              let aut = Nfa.glushkov re letters_c in
-                  process_slow open_file Nfa.delta_hat_star aut;
+              let aut = Nfa_slow.glushkov re letters_c in
+                  process_slow open_file Nfa_slow.delta_hat_star aut;
                   Ok ()
             end
       end

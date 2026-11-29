@@ -1,0 +1,4 @@
+(env
+ (release
+  (ocamlopt_flags
+   (-O3 -noassert -unsafe))))
