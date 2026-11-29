@@ -21,6 +21,8 @@ You can run implemented test by using `dune test`.
 ## Writing regexes
 Regex use infix notation by default, you can switch to reverse polish notation with `--rpn`.
 
+You can escape special symbols by writing `\<symbol>`, pay attention to bash interpretation if using double quotes.
+
 Here is a list of the authorized operators :
 - Concatenation with `@`
 - Or with `|`
