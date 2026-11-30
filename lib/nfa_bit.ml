@@ -135,8 +135,7 @@ let bit_decode (local : bit_nfa) (chars : g_char array) (n : int) : bit_nfa =
           for j = 0 to local.letters_c - 1 do
             if local.delta.(i).(j) = zero then ()
             else
-              match local.delta.(i).(j) with
-              | targets ->
+              let targets = local.delta.(i).(j) in
                   begin match chars.(j) with
                   | G_Any_char ->
                       for code = 0 to letters_c - 1 do
