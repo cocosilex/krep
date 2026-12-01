@@ -21,9 +21,9 @@ let bit_of_lin_regex (lr : lin_regex) (n : int) : bit_64_nfa =
     let delta = Array.make_matrix state_c n 0 in
     let finals = ref 0 in
 
-    List.iter (fun j -> delta.(n).(j) <- 1 lsl j) firsts;
-    List.iter (fun (i, j) -> delta.(i).(j) <- 1 lsl j) pairs;
-    List.iter (fun i -> finals := !finals lor (1 lsl i)) lasts;
+    IntSet.iter (fun j -> delta.(n).(j) <- 1 lsl j) firsts;
+    PairSet.iter (fun (i, j) -> delta.(i).(j) <- 1 lsl j) pairs;
+    IntSet.iter (fun i -> finals := !finals lor (1 lsl i)) lasts;
     if eps_in lr then finals := !finals lor (1 lsl n);
 
     { state_c; letters_c = n; initials = 1 lsl n; finals = !finals; delta }

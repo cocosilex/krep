@@ -64,85 +64,100 @@ let test_eps_in () =
       Regex.eps_in (Regex.Or_l (Regex.Letter_l 1, Regex.Letter_l 2)) = false)
 
 let test_first_letters () =
-    assert (Regex.first_letters Regex.Empty_l = []);
-    assert (Regex.first_letters Regex.Epsilon_l = []);
-    assert (Regex.first_letters (Regex.Letter_l 1) = [ 1 ]);
-    assert (Regex.first_letters (Regex.Star_l (Regex.Letter_l 2)) = [ 2 ]);
-    assert (
-      Regex.first_letters (Regex.Or_l (Regex.Letter_l 1, Regex.Letter_l 2))
-      = [ 1; 2 ]);
-    assert (
-      Regex.first_letters (Regex.Concat_l (Regex.Letter_l 1, Regex.Letter_l 2))
-      = [ 1 ]);
-    assert (
-      Regex.first_letters
-        (Regex.Concat_l (Regex.Star_l (Regex.Letter_l 1), Regex.Letter_l 2))
-      = [ 1; 2 ]);
-    assert (
-      Regex.first_letters
-        (Regex.Concat_l
-           (Regex.Or_l (Regex.Letter_l 1, Regex.Epsilon_l), Regex.Letter_l 2))
-      = [ 1; 2 ])
+    let eq s l = Regex.IntSet.equal s (Regex.IntSet.of_list l) in
+      assert (eq (Regex.first_letters Regex.Empty_l) []);
+      assert (eq (Regex.first_letters Regex.Epsilon_l) []);
+      assert (eq (Regex.first_letters (Regex.Letter_l 1)) [ 1 ]);
+      assert (eq (Regex.first_letters (Regex.Star_l (Regex.Letter_l 2))) [ 2 ]);
+      assert (
+        eq
+          (Regex.first_letters
+             (Regex.Or_l (Regex.Letter_l 1, Regex.Letter_l 2)))
+          [ 1; 2 ]);
+      assert (
+        eq
+          (Regex.first_letters
+             (Regex.Concat_l (Regex.Letter_l 1, Regex.Letter_l 2)))
+          [ 1 ]);
+      assert (
+        eq
+          (Regex.first_letters
+             (Regex.Concat_l (Regex.Star_l (Regex.Letter_l 1), Regex.Letter_l 2)))
+          [ 1; 2 ]);
+      assert (
+        eq
+          (Regex.first_letters
+             (Regex.Concat_l
+                ( Regex.Or_l (Regex.Letter_l 1, Regex.Epsilon_l),
+                  Regex.Letter_l 2 )))
+          [ 1; 2 ])
 
 let test_last_letters () =
-    assert (Regex.last_letters Regex.Empty_l = []);
-    assert (Regex.last_letters Regex.Epsilon_l = []);
-    assert (Regex.last_letters (Regex.Letter_l 1) = [ 1 ]);
-    assert (Regex.last_letters (Regex.Star_l (Regex.Letter_l 2)) = [ 2 ]);
-    assert (
-      Regex.last_letters (Regex.Or_l (Regex.Letter_l 1, Regex.Letter_l 2))
-      = [ 1; 2 ]);
-    assert (
-      Regex.last_letters (Regex.Concat_l (Regex.Letter_l 1, Regex.Letter_l 2))
-      = [ 2 ]);
-    assert (
-      Regex.last_letters
-        (Regex.Concat_l (Regex.Letter_l 1, Regex.Star_l (Regex.Letter_l 2)))
-      = [ 1; 2 ]);
-    assert (
-      Regex.last_letters
-        (Regex.Concat_l
-           (Regex.Letter_l 1, Regex.Or_l (Regex.Letter_l 2, Regex.Epsilon_l)))
-      = [ 1; 2 ])
+    let eq s l = Regex.IntSet.equal s (Regex.IntSet.of_list l) in
+      assert (eq (Regex.last_letters Regex.Empty_l) []);
+      assert (eq (Regex.last_letters Regex.Epsilon_l) []);
+      assert (eq (Regex.last_letters (Regex.Letter_l 1)) [ 1 ]);
+      assert (eq (Regex.last_letters (Regex.Star_l (Regex.Letter_l 2))) [ 2 ]);
+      assert (
+        eq
+          (Regex.last_letters (Regex.Or_l (Regex.Letter_l 1, Regex.Letter_l 2)))
+          [ 1; 2 ]);
+      assert (
+        eq
+          (Regex.last_letters
+             (Regex.Concat_l (Regex.Letter_l 1, Regex.Letter_l 2)))
+          [ 2 ]);
+      assert (
+        eq
+          (Regex.last_letters
+             (Regex.Concat_l (Regex.Letter_l 1, Regex.Star_l (Regex.Letter_l 2))))
+          [ 1; 2 ]);
+      assert (
+        eq
+          (Regex.last_letters
+             (Regex.Concat_l
+                ( Regex.Letter_l 1,
+                  Regex.Or_l (Regex.Letter_l 2, Regex.Epsilon_l) )))
+          [ 1; 2 ])
 
 let test_pair_factors () =
-    let norm l = List.sort_uniq compare l in
-      assert (norm (Regex.pair_factors Regex.Empty_l) = []);
-      assert (norm (Regex.pair_factors Regex.Epsilon_l) = []);
-      assert (norm (Regex.pair_factors (Regex.Letter_l 0)) = []);
+    let eq s l = Regex.PairSet.equal s (Regex.PairSet.of_list l) in
+      assert (eq (Regex.pair_factors Regex.Empty_l) []);
+      assert (eq (Regex.pair_factors Regex.Epsilon_l) []);
+      assert (eq (Regex.pair_factors (Regex.Letter_l 0)) []);
       assert (
-        norm
+        eq
           (Regex.pair_factors (Regex.Or_l (Regex.Letter_l 0, Regex.Letter_l 1)))
-        = []);
+          []);
       assert (
-        norm
+        eq
           (Regex.pair_factors
              (Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1)))
-        = [ (0, 1) ]);
+          [ (0, 1) ]);
       assert (
-        norm (Regex.pair_factors (Regex.Star_l (Regex.Letter_l 0))) = [ (0, 0) ]);
+        eq (Regex.pair_factors (Regex.Star_l (Regex.Letter_l 0))) [ (0, 0) ]);
       assert (
-        norm
+        eq
           (Regex.pair_factors
              (Regex.Concat_l (Regex.Star_l (Regex.Letter_l 0), Regex.Letter_l 1)))
-        = [ (0, 0); (0, 1) ]);
+          [ (0, 0); (0, 1) ]);
       assert (
-        norm
+        eq
           (Regex.pair_factors
              (Regex.Concat_l
                 ( Regex.Letter_l 0,
                   Regex.Concat_l
                     ( Regex.Or_l (Regex.Letter_l 1, Regex.Epsilon_l),
                       Regex.Letter_l 2 ) )))
-        = [ (0, 1); (0, 2); (1, 2) ]);
+          [ (0, 1); (0, 2); (1, 2) ]);
       assert (
-        norm
+        eq
           (Regex.pair_factors
              (Regex.Star_l
                 (Regex.Or_l
                    ( Regex.Concat_l (Regex.Letter_l 0, Regex.Letter_l 1),
                      Regex.Letter_l 2 ))))
-        = [ (0, 1); (1, 0); (1, 2); (2, 0); (2, 2) ])
+          [ (0, 1); (1, 0); (1, 2); (2, 0); (2, 2) ])
 
 let run_tests () =
     Utils.run "test_linearise" test_linearise;

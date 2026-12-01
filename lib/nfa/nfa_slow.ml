@@ -21,9 +21,9 @@ let of_lin_regex (lr : lin_regex) (n : int) : nfa =
     let delta = Array.make_matrix state_c n [] in
     let finals = Array.make state_c false in
 
-    List.iter (fun j -> delta.(n).(j) <- [ j ]) firsts;
-    List.iter (fun (i, j) -> delta.(i).(j) <- [ j ]) pairs;
-    List.iter (fun i -> finals.(i) <- true) lasts;
+    IntSet.iter (fun j -> delta.(n).(j) <- [ j ]) firsts;
+    PairSet.iter (fun (i, j) -> delta.(i).(j) <- [ j ]) pairs;
+    IntSet.iter (fun i -> finals.(i) <- true) lasts;
     if eps_in lr then finals.(n) <- true;
 
     { state_c; letters_c = n; initials = [ n ]; finals; delta }

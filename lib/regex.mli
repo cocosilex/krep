@@ -20,6 +20,10 @@ type lin_regex =
 val linearise : regex -> int -> lin_regex * g_char array
 val is_empty : lin_regex -> bool
 val eps_in : lin_regex -> bool
-val first_letters : lin_regex -> int list
-val last_letters : lin_regex -> int list
-val pair_factors : lin_regex -> (int * int) list
+
+module IntSet : Set.S with type elt = int
+module PairSet : Set.S with type elt = int * int
+
+val first_letters : lin_regex -> IntSet.t
+val last_letters : lin_regex -> IntSet.t
+val pair_factors : lin_regex -> PairSet.t

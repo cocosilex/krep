@@ -81,9 +81,9 @@ let bit_of_lin_regex (lr : lin_regex) (n : int) : local_nfa =
     let delta = Array.make_matrix state_c n None in
     let finals = Array.make state_c false in
 
-    List.iter (fun j -> delta.(n).(j) <- Some j) firsts;
-    List.iter (fun (i, j) -> delta.(i).(j) <- Some j) pairs;
-    List.iter (fun i -> finals.(i) <- true) lasts;
+    IntSet.iter (fun j -> delta.(n).(j) <- Some j) firsts;
+    PairSet.iter (fun (i, j) -> delta.(i).(j) <- Some j) pairs;
+    IntSet.iter (fun i -> finals.(i) <- true) lasts;
     if eps_in lr then finals.(n) <- true;
 
     { state_c; letters_c = n; initials = n; finals; delta }
