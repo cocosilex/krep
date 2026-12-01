@@ -36,13 +36,13 @@ let linearise (r : regex) (n : int) : lin_regex * g_char array =
         | Or (r1, r2) ->
             let l1 = _rebuild r1 in
             let l2 = _rebuild r2 in
-                Or_l (l1, l2)
+              Or_l (l1, l2)
         | Concat (r1, r2) ->
             let l1 = _rebuild r1 in
             let l2 = _rebuild r2 in
-                Concat_l (l1, l2)
+              Concat_l (l1, l2)
     in
-        (_rebuild r, a)
+      (_rebuild r, a)
 
 let rec is_empty (lr : lin_regex) : bool =
     match lr with
@@ -84,11 +84,11 @@ let rec pair_factors (lr : lin_regex) : (int * int) list =
     let product (l1 : int list) (l2 : int list) : (int * int) list =
         List.concat_map (fun i -> List.map (fun j -> (i, j)) l2) l1
     in
-        match lr with
-        | Epsilon_l | Empty_l | Letter_l _ -> []
-        | Or_l (r1, r2) -> pair_factors r1 @ pair_factors r2
-        | Concat_l (r1, r2) ->
-            pair_factors r1 @ pair_factors r2
-            @ product (last_letters r1) (first_letters r2)
-        | Star_l sr ->
-            pair_factors sr @ product (last_letters sr) (first_letters sr)
+      match lr with
+      | Epsilon_l | Empty_l | Letter_l _ -> []
+      | Or_l (r1, r2) -> pair_factors r1 @ pair_factors r2
+      | Concat_l (r1, r2) ->
+          pair_factors r1 @ pair_factors r2
+          @ product (last_letters r1) (first_letters r2)
+      | Star_l sr ->
+          pair_factors sr @ product (last_letters sr) (first_letters sr)

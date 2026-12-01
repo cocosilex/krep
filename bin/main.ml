@@ -3,19 +3,19 @@ open Krep
 
 let regex_arg =
     let doc = "Regular expression to match with." in
-        Arg.(required & pos 0 (some string) None & info [] ~docv:"PATTERN" ~doc)
+      Arg.(required & pos 0 (some string) None & info [] ~docv:"PATTERN" ~doc)
 
 let input_arg =
     let doc = "Input file path (reads stdin if omitted)." in
-        Arg.(value & pos 1 (some string) None & info [] ~docv:"FILE" ~doc)
+      Arg.(value & pos 1 (some string) None & info [] ~docv:"FILE" ~doc)
 
 let slow_arg =
     let doc = "Use regular graph exploration instead of faster methods." in
-        Arg.(value & flag & info [ "slow" ] ~doc)
+      Arg.(value & flag & info [ "slow" ] ~doc)
 
 let rpn_arg =
     let doc = "Use reverse polish notation instead of infix notation." in
-        Arg.(value & flag & info [ "rpn"; "reverse-polish-notation" ] ~doc)
+      Arg.(value & flag & info [ "rpn"; "reverse-polish-notation" ] ~doc)
 
 let cmd =
     let doc =
@@ -28,6 +28,6 @@ let cmd =
           const Krep.Runner.run_krep $ regex_arg $ input_arg $ slow_arg
           $ rpn_arg)
     in
-        Cmd.v info term
+      Cmd.v info term
 
 let () = exit (Cmd.eval_result cmd)

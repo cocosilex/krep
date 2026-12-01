@@ -1,5 +1,5 @@
 let-binding-indent = 4
 function-indent = 4
 type-decl-indent = 4
-indent-after-in = 4
+indent-after-in = 2
 extension-indent = 2

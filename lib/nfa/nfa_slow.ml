@@ -32,32 +32,32 @@ let of_lin_regex (lr : lin_regex) (n : int) : nfa =
 let decode (local : nfa) (chars : g_char array) : nfa =
     let letters_c = 256 in
     let delta = Array.make_matrix local.state_c letters_c [] in
-        for i = 0 to local.state_c - 1 do
-          for j = 0 to local.letters_c - 1 do
-            match local.delta.(i).(j) with
-            | [] -> ()
-            | targets ->
-                begin match chars.(j) with
-                | G_Any_char ->
-                    for code = 0 to letters_c - 1 do
-                      delta.(i).(code) <- targets @ delta.(i).(code)
-                    done
-                | G_char c ->
-                    let code = Char.code c in
-                        delta.(i).(code) <- targets @ delta.(i).(code)
-                end
-          done
-        done;
-        { local with letters_c; delta }
+      for i = 0 to local.state_c - 1 do
+        for j = 0 to local.letters_c - 1 do
+          match local.delta.(i).(j) with
+          | [] -> ()
+          | targets ->
+              begin match chars.(j) with
+              | G_Any_char ->
+                  for code = 0 to letters_c - 1 do
+                    delta.(i).(code) <- targets @ delta.(i).(code)
+                  done
+              | G_char c ->
+                  let code = Char.code c in
+                    delta.(i).(code) <- targets @ delta.(i).(code)
+              end
+        done
+      done;
+      { local with letters_c; delta }
 
 let glushkov (re : regex) (n : int) : nfa =
     let lr, chars = linearise re n in
-        decode (of_lin_regex lr n) chars
+      decode (of_lin_regex lr n) chars
 
 let delta_hat (aut : nfa) (i : int) (c : char) : bool array =
     let states = Array.make aut.state_c false in
-        Utils.insert_list_in_array states aut.delta.(i).(Char.code c);
-        states
+      Utils.insert_list_in_array states aut.delta.(i).(Char.code c);
+      states
 
 let delta_hat_star (aut : nfa) (s : char list) : bool =
     let rec _explore (states : bool array) (ss : char list) : unit =
@@ -65,20 +65,19 @@ let delta_hat_star (aut : nfa) (s : char list) : bool =
         | [] -> ()
         | h :: t ->
             let new_states = Array.make aut.state_c false in
-                for i = 0 to aut.state_c - 1 do
-                  if states.(i) then
-                    Utils.array_or (delta_hat aut i h) new_states
-                done;
-                if Utils.array_intersect new_states aut.finals then raise Final
-                else begin
-                  Utils.insert_list_in_array new_states aut.initials;
-                  _explore new_states t
-                end
+              for i = 0 to aut.state_c - 1 do
+                if states.(i) then Utils.array_or (delta_hat aut i h) new_states
+              done;
+              if Utils.array_intersect new_states aut.finals then raise Final
+              else begin
+                Utils.insert_list_in_array new_states aut.initials;
+                _explore new_states t
+              end
     in
     let start_states = Array.make aut.state_c false in
-        try
-          Utils.insert_list_in_array start_states aut.initials;
-          if Utils.array_intersect start_states aut.finals then raise Final;
-          _explore start_states s;
-          false
-        with Final -> true
+      try
+        Utils.insert_list_in_array start_states aut.initials;
+        if Utils.array_intersect start_states aut.finals then raise Final;
+        _explore start_states s;
+        false
+      with Final -> true
