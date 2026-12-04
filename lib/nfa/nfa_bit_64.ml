@@ -29,7 +29,8 @@ let bit_of_lin_regex (lr : lin_regex) (n : int) : bit_64_nfa =
     { state_c; letters_c = n; initials = 1 lsl n; finals = !finals; delta }
 
 let bit_decode (local : bit_64_nfa) (chars : g_char array) : bit_64_nfa =
-    let letters_c = 256 in
+    (* The 257th is any letter *)
+    let letters_c = 257 in
     let delta = Array.make_matrix local.state_c letters_c 0 in
       for i = 0 to local.state_c - 1 do
         for j = 0 to local.letters_c - 1 do
@@ -37,10 +38,7 @@ let bit_decode (local : bit_64_nfa) (chars : g_char array) : bit_64_nfa =
           | 0 -> ()
           | targets ->
               begin match chars.(j) with
-              | G_Any_char ->
-                  for code = 0 to letters_c - 1 do
-                    delta.(i).(code) <- delta.(i).(code) lor targets
-                  done
+              | G_Any_char -> delta.(i).(256) <- delta.(i).(256) lor targets
               | G_char c ->
                   let code = Char.code c in
                     delta.(i).(code) <- delta.(i).(code) lor targets
@@ -54,7 +52,7 @@ let bit_64_glushkov (re : regex) (n : int) : bit_64_nfa =
       bit_decode (bit_of_lin_regex lr n) chars
 
 let _bit_delta_hat (aut : bit_64_nfa) (i : int) (c : char) : int =
-    aut.delta.(i).(Char.code c)
+    aut.delta.(i).(Char.code c) lor aut.delta.(i).(256)
 
 let bit_64_delta_hat_star (aut : bit_64_nfa) (s : string) : bool =
     let states = ref 0 in

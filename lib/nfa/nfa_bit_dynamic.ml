@@ -90,7 +90,8 @@ let bit_of_lin_regex (lr : lin_regex) (n : int) : local_nfa =
 
 let bit_decode (local : local_nfa) (chars : g_char array) (n : int) :
     bit_dynamic_nfa =
-    let letters_c = 256 in
+    (* The 257th is any letter *)
+    let letters_c = 257 in
     let empty_mask = bzero (n + 1) in
     let delta =
         Array.init local.state_c (fun _ ->
@@ -105,11 +106,9 @@ let bit_decode (local : local_nfa) (chars : g_char array) (n : int) :
             let target_mask = b_of_index n target_state in
               match chars.(j) with
               | G_Any_char ->
-                  for code = 0 to letters_c - 1 do
-                    if delta.(i).(code) == empty_mask then
-                      delta.(i).(code) <- bzero (n + 1);
-                    ignore (bor delta.(i).(code) target_mask)
-                  done
+                  if delta.(i).(256) == empty_mask then
+                    delta.(i).(256) <- bzero (n + 1);
+                  ignore (bor delta.(i).(256) target_mask)
               | G_char c ->
                   let code = Char.code c in
                     if delta.(i).(code) == empty_mask then
@@ -130,12 +129,17 @@ let bit_dynamic_glushkov (re : regex) (n : int) : bit_dynamic_nfa =
     let lr, chars = linearise re n in
       bit_decode (bit_of_lin_regex lr n) chars n
 
-let _bit_delta_hat (aut : bit_dynamic_nfa) (i : int) (c : char) : bitmask =
-    aut.delta.(i).(Char.code c)
+let _bit_delta_hat (aut : bit_dynamic_nfa) (scratch : bitmask) (i : int)
+    (c : char) : bitmask =
+    breset scratch;
+    ignore (bor scratch aut.delta.(i).(Char.code c));
+    ignore (bor scratch aut.delta.(i).(256));
+    scratch
 
 let bit_dynamic_delta_hat_star (n : int) (aut : bit_dynamic_nfa) (s : string) :
     bool =
     let states_c = n + 1 in
+    let scratch = bzero states_c in
     let states = bzero states_c in
     let new_states = bzero states_c in
       try
@@ -147,7 +151,7 @@ let bit_dynamic_delta_hat_star (n : int) (aut : bit_dynamic_nfa) (s : string) :
             breset new_states;
             for i = 0 to aut.state_c - 1 do
               if b_is_active i states then
-                ignore (bor new_states (_bit_delta_hat aut i c))
+                ignore (bor new_states (_bit_delta_hat aut scratch i c))
             done;
             if b_is_non_empty_intersection new_states aut.finals then
               raise Final
