@@ -73,10 +73,8 @@ let b_of_index (n : int) (idx : int) : bitmask =
       b.(word_idx) <- 1 lsl bit_idx;
       b
 
-let bit_of_lin_regex (lr : lin_regex) (n : int) : local_nfa =
-    let firsts = first_letters lr in
-    let lasts = last_letters lr in
-    let pairs = pair_factors lr in
+let bit_of_lin_regex (firsts : IntSet.t) (lasts : IntSet.t) (pairs : PairSet.t)
+    (e : bool) (n : int) : local_nfa =
     let state_c = n + 1 in
     let delta = Array.make_matrix state_c n None in
     let finals = Array.make state_c false in
@@ -84,7 +82,7 @@ let bit_of_lin_regex (lr : lin_regex) (n : int) : local_nfa =
     IntSet.iter (fun j -> delta.(n).(j) <- Some j) firsts;
     PairSet.iter (fun (i, j) -> delta.(i).(j) <- Some j) pairs;
     IntSet.iter (fun i -> finals.(i) <- true) lasts;
-    if eps_in lr then finals.(n) <- true;
+    if e then finals.(n) <- true;
 
     { state_c; letters_c = n; initials = n; finals; delta }
 
@@ -126,8 +124,8 @@ let bit_decode (local : local_nfa) (chars : g_char array) (n : int) :
       { state_c = local.state_c; letters_c; initials; finals; delta }
 
 let bit_dynamic_glushkov (re : regex) (n : int) : bit_dynamic_nfa =
-    let lr, chars = linearise re n in
-      bit_decode (bit_of_lin_regex lr n) chars n
+    let chars, firsts, lasts, pairs, e = firsts_lasts_pairs_fast re n in
+      bit_decode (bit_of_lin_regex firsts lasts pairs e n) chars n
 
 let _bit_delta_hat (aut : bit_dynamic_nfa) (scratch : bitmask) (i : int)
     (c : char) : bitmask =

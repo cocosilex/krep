@@ -27,3 +27,6 @@ module PairSet : Set.S with type elt = int * int
 val first_letters : lin_regex -> IntSet.t
 val last_letters : lin_regex -> IntSet.t
 val pair_factors : lin_regex -> PairSet.t
+
+val firsts_lasts_pairs_fast :
+  regex -> int -> g_char array * IntSet.t * IntSet.t * PairSet.t * bool

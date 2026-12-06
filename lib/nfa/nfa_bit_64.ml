@@ -13,10 +13,8 @@ type bit_64_nfa = {
 
 exception Final
 
-let bit_of_lin_regex (lr : lin_regex) (n : int) : bit_64_nfa =
-    let firsts = first_letters lr in
-    let lasts = last_letters lr in
-    let pairs = pair_factors lr in
+let bit_of_lin_regex (firsts : IntSet.t) (lasts : IntSet.t) (pairs : PairSet.t)
+    (e : bool) (n : int) : bit_64_nfa =
     let state_c = n + 1 in
     let delta = Array.make_matrix state_c n 0 in
     let finals = ref 0 in
@@ -24,7 +22,7 @@ let bit_of_lin_regex (lr : lin_regex) (n : int) : bit_64_nfa =
     IntSet.iter (fun j -> delta.(n).(j) <- 1 lsl j) firsts;
     PairSet.iter (fun (i, j) -> delta.(i).(j) <- 1 lsl j) pairs;
     IntSet.iter (fun i -> finals := !finals lor (1 lsl i)) lasts;
-    if eps_in lr then finals := !finals lor (1 lsl n);
+    if e then finals := !finals lor (1 lsl n);
 
     { state_c; letters_c = n; initials = 1 lsl n; finals = !finals; delta }
 
@@ -48,8 +46,8 @@ let bit_decode (local : bit_64_nfa) (chars : g_char array) : bit_64_nfa =
       { local with letters_c; delta }
 
 let bit_64_glushkov (re : regex) (n : int) : bit_64_nfa =
-    let lr, chars = linearise re n in
-      bit_decode (bit_of_lin_regex lr n) chars
+    let chars, firsts, lasts, pairs, e = firsts_lasts_pairs_fast re n in
+      bit_decode (bit_of_lin_regex firsts lasts pairs e n) chars
 
 let _bit_delta_hat (aut : bit_64_nfa) (i : int) (c : char) : int =
     aut.delta.(i).(Char.code c) lor aut.delta.(i).(256)

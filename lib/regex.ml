@@ -25,7 +25,6 @@ let linearise (r : regex) (n : int) : lin_regex * g_char array =
         | Epsilon -> Epsilon_l
         | Empty -> Empty_l
         | Any_letter ->
-            (* a.(!c) <- G_Any_char; *)
             incr c;
             Letter_l (!c - 1)
         | Letter i ->
@@ -90,7 +89,6 @@ let rec last_letters (lr : lin_regex) : IntSet.t =
         else last_letters r2
     | Star_l sr -> last_letters sr
 
-(* List may contains doubles, shouldn't be a problem *)
 let rec pair_factors (lr : lin_regex) : PairSet.t =
     let product (l1 : IntSet.t) (l2 : IntSet.t) : PairSet.t =
         IntSet.fold
@@ -108,3 +106,54 @@ let rec pair_factors (lr : lin_regex) : PairSet.t =
       | Star_l sr ->
           PairSet.union (pair_factors sr)
             (product (last_letters sr) (first_letters sr))
+
+let intset_product (l1 : IntSet.t) (l2 : IntSet.t) : PairSet.t =
+    IntSet.fold
+      (fun x acc -> IntSet.fold (fun y acc2 -> PairSet.add (x, y) acc2) l2 acc)
+      l1 PairSet.empty
+
+let firsts_lasts_pairs_fast (r : regex) (n : int) :
+    g_char array * IntSet.t * IntSet.t * PairSet.t * bool =
+    let a = Array.make n G_Any_char in
+    let c = ref 0 in
+    let rec build_sets = function
+        | Epsilon -> (true, IntSet.empty, IntSet.empty, PairSet.empty)
+        | Empty ->
+            (false, IntSet.empty, IntSet.empty, PairSet.empty)
+            (* Should probably not happen *)
+        | Letter l ->
+            a.(!c) <- G_char l;
+            incr c;
+            ( false,
+              IntSet.singleton (!c - 1),
+              IntSet.singleton (!c - 1),
+              PairSet.empty )
+        | Any_letter ->
+            incr c;
+            ( false,
+              IntSet.singleton (!c - 1),
+              IntSet.singleton (!c - 1),
+              PairSet.empty )
+        | Or (r1, r2) ->
+            let e1, f1, l1, p1 = build_sets r1 in
+            let e2, f2, l2, p2 = build_sets r2 in
+              ( e1 || e2,
+                IntSet.union f1 f2,
+                IntSet.union l1 l2,
+                PairSet.union p1 p2 )
+        | Concat (r1, r2) ->
+            let e1, f1, l1, p1 = build_sets r1 in
+            let e2, f2, l2, p2 = build_sets r2 in
+            let pairs = intset_product l1 f2 in
+            let firsts = if e1 then IntSet.union f1 f2 else f1 in
+            let lasts = if e2 then IntSet.union l1 l2 else l2 in
+              ( e1 && e2,
+                firsts,
+                lasts,
+                PairSet.union (PairSet.union p1 p2) pairs )
+        | Star sr ->
+            let _, f, l, p = build_sets sr in
+              (true, f, l, PairSet.union p (intset_product l f))
+    in
+    let e, firsts, lasts, pairs = build_sets r in
+      (a, firsts, lasts, pairs, e)
