@@ -12,14 +12,6 @@ type bit_dynamic_nfa = {
     delta : bitmask array array;
   }
 
-type local_nfa = {
-    state_c : int;
-    letters_c : int;
-    initials : int;
-    finals : bool array;
-    delta : int option array array;
-  }
-
 exception Final
 exception Bitmask_Bad_Usage
 
@@ -73,59 +65,50 @@ let b_of_index (n : int) (idx : int) : bitmask =
       b.(word_idx) <- 1 lsl bit_idx;
       b
 
-let bit_of_lin_regex (firsts : IntSet.t) (lasts : IntSet.t) (pairs : PairSet.t)
-    (e : bool) (n : int) : local_nfa =
-    let state_c = n + 1 in
-    let delta = Array.make_matrix state_c n None in
-    let finals = Array.make state_c false in
-
-    IntSet.iter (fun j -> delta.(n).(j) <- Some j) firsts;
-    PairSet.iter (fun (i, j) -> delta.(i).(j) <- Some j) pairs;
-    IntSet.iter (fun i -> finals.(i) <- true) lasts;
-    if e then finals.(n) <- true;
-
-    { state_c; letters_c = n; initials = n; finals; delta }
-
-let bit_decode (local : local_nfa) (chars : g_char array) (n : int) :
-    bit_dynamic_nfa =
-    (* The 257th is any letter *)
-    let letters_c = 257 in
-    let empty_mask = bzero (n + 1) in
-    let delta =
-        Array.init local.state_c (fun _ ->
-            Array.init letters_c (fun _ -> empty_mask))
-    in
-
-    for i = 0 to local.state_c - 1 do
-      for j = 0 to local.letters_c - 1 do
-        match local.delta.(i).(j) with
-        | None -> ()
-        | Some target_state -> (
-            let target_mask = b_of_index n target_state in
-              match chars.(j) with
-              | G_Any_char ->
-                  if delta.(i).(256) == empty_mask then
-                    delta.(i).(256) <- bzero (n + 1);
-                  ignore (bor delta.(i).(256) target_mask)
-              | G_char c ->
-                  let code = Char.code c in
-                    if delta.(i).(code) == empty_mask then
-                      delta.(i).(code) <- bzero (n + 1);
-                    ignore (bor delta.(i).(code) target_mask))
-      done
-    done;
-
-    let initials = b_of_index n local.initials in
-    let finals = bzero (n + 1) in
-      for i = 0 to local.state_c - 1 do
-        if local.finals.(i) then ignore (bor finals (b_of_index n i))
-      done;
-
-      { state_c = local.state_c; letters_c; initials; finals; delta }
-
 let bit_dynamic_glushkov (re : regex) (n : int) : bit_dynamic_nfa =
     let chars, firsts, lasts, pairs, e = firsts_lasts_pairs_fast re n in
-      bit_decode (bit_of_lin_regex firsts lasts pairs e n) chars n
+    let state_c = n + 1 in
+    (* The 257th is any letter *)
+    let letters_c = 257 in
+    let empty_mask = bzero state_c in
+    let delta =
+        Array.init state_c (fun _ -> Array.init letters_c (fun _ -> empty_mask))
+    in
+
+    let add_tr (i : int) (target_state : int) (ch : g_char) =
+        let word_idx = target_state / 62 in
+        let bit_idx = target_state mod 62 in
+        let target_slot =
+            match ch with G_Any_char -> 256 | G_char c -> Char.code c
+        in
+        let dest = delta.(i).(target_slot) in
+          if dest == empty_mask then begin
+            let new_mask = bzero state_c in
+              new_mask.(word_idx) <- 1 lsl bit_idx;
+              delta.(i).(target_slot) <- new_mask
+          end
+          else dest.(word_idx) <- dest.(word_idx) lor (1 lsl bit_idx)
+    in
+
+    IntSet.iter (fun j -> add_tr n j chars.(j)) firsts;
+    PairSet.iter (fun (i, j) -> add_tr i j chars.(j)) pairs;
+
+    let initials = b_of_index n n in
+    let finals = bzero state_c in
+      IntSet.iter
+        (fun i ->
+          let word_idx = i / 62 in
+          let bit_idx = i mod 62 in
+            finals.(word_idx) <- finals.(word_idx) lor (1 lsl bit_idx))
+        lasts;
+
+      if e then begin
+        let word_idx = n / 62 in
+        let bit_idx = n mod 62 in
+          finals.(word_idx) <- finals.(word_idx) lor (1 lsl bit_idx)
+      end;
+
+      { state_c; letters_c; initials; finals; delta }
 
 let _bit_delta_hat (aut : bit_dynamic_nfa) (scratch : bitmask) (i : int)
     (c : char) : bitmask =
@@ -136,10 +119,10 @@ let _bit_delta_hat (aut : bit_dynamic_nfa) (scratch : bitmask) (i : int)
 
 let bit_dynamic_delta_hat_star (n : int) (aut : bit_dynamic_nfa) (s : string) :
     bool =
-    let states_c = n + 1 in
-    let scratch = bzero states_c in
-    let states = bzero states_c in
-    let new_states = bzero states_c in
+    let state_c = n + 1 in
+    let scratch = bzero state_c in
+    let states = bzero state_c in
+    let new_states = bzero state_c in
       try
         ignore (bor states aut.initials);
         if b_is_non_empty_intersection states aut.finals then raise Final;
