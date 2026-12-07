@@ -13,41 +13,33 @@ type bit_64_nfa = {
 
 exception Final
 
-let bit_of_lin_regex (firsts : IntSet.t) (lasts : IntSet.t) (pairs : PairSet.t)
-    (e : bool) (n : int) : bit_64_nfa =
-    let state_c = n + 1 in
-    let delta = Array.make_matrix state_c n 0 in
-    let finals = ref 0 in
-
-    IntSet.iter (fun j -> delta.(n).(j) <- 1 lsl j) firsts;
-    PairSet.iter (fun (i, j) -> delta.(i).(j) <- 1 lsl j) pairs;
-    IntSet.iter (fun i -> finals := !finals lor (1 lsl i)) lasts;
-    if e then finals := !finals lor (1 lsl n);
-
-    { state_c; letters_c = n; initials = 1 lsl n; finals = !finals; delta }
-
-let bit_decode (local : bit_64_nfa) (chars : g_char array) : bit_64_nfa =
-    (* The 257th is any letter *)
-    let letters_c = 257 in
-    let delta = Array.make_matrix local.state_c letters_c 0 in
-      for i = 0 to local.state_c - 1 do
-        for j = 0 to local.letters_c - 1 do
-          match local.delta.(i).(j) with
-          | 0 -> ()
-          | targets ->
-              begin match chars.(j) with
-              | G_Any_char -> delta.(i).(256) <- delta.(i).(256) lor targets
-              | G_char c ->
-                  let code = Char.code c in
-                    delta.(i).(code) <- delta.(i).(code) lor targets
-              end
-        done
-      done;
-      { local with letters_c; delta }
-
 let bit_64_glushkov (re : regex) (n : int) : bit_64_nfa =
     let chars, firsts, lasts, pairs, e = firsts_lasts_pairs_fast re n in
-      bit_decode (bit_of_lin_regex firsts lasts pairs e n) chars
+    let state_c = n + 1 in
+    (* The 257th is any letter *)
+    let letters_c = 257 in
+    let delta = Array.make_matrix state_c letters_c 0 in
+
+    let add_tr (i : int) (target_state : int) (ch : g_char) =
+        begin match ch with
+        | G_Any_char ->
+            delta.(i).(256) <- delta.(i).(256) lor (1 lsl target_state)
+        | G_char c ->
+            let code = Char.code c in
+              delta.(i).(code) <- delta.(i).(code) lor (1 lsl target_state)
+        end
+    in
+
+    IntSet.iter (fun j -> add_tr n j chars.(j)) firsts;
+    PairSet.iter (fun (i, j) -> add_tr i j chars.(j)) pairs;
+
+    let initials = 1 lsl n in
+    let finals = ref 0 in
+      IntSet.iter (fun i -> finals := !finals lor (1 lsl i)) lasts;
+
+      if e then finals := !finals lor (1 lsl n);
+
+      { state_c; letters_c; initials; finals = !finals; delta }
 
 let _bit_delta_hat (aut : bit_64_nfa) (i : int) (c : char) : int =
     aut.delta.(i).(Char.code c) lor aut.delta.(i).(256)
