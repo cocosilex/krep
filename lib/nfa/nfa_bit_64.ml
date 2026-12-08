@@ -41,6 +41,7 @@ let bit_64_glushkov (re : regex) (n : int) : bit_64_nfa =
 
       { state_c; letters_c; initials; finals = !finals; delta }
 
+(* The functions below are not used anymore in favor of the lazy versions *)
 let _bit_delta_hat (aut : bit_64_nfa) (i : int) (c : char) : int =
     aut.delta.(i).(Char.code c) lor aut.delta.(i).(256)
 
