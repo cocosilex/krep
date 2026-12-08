@@ -1,5 +1,4 @@
 open Regex
-open Utils
 
 (* Automaton used in --slow *)
 type nfa = {
@@ -11,6 +10,32 @@ type nfa = {
   }
 
 exception Final
+
+let array_or (a1 : bool array) (a2 : bool array) : unit =
+    let n = Array.length a1 in
+      assert (n = Array.length a2);
+      for i = 0 to n - 1 do
+        if a1.(i) then a2.(i) <- true
+      done
+
+exception Found
+
+let array_intersect (a1 : bool array) (a2 : bool array) : bool =
+    let n = Array.length a1 in
+      assert (n = Array.length a2);
+      try
+        for i = 0 to n - 1 do
+          if a1.(i) && a2.(i) then raise Found
+        done;
+        false
+      with Found -> true
+
+let rec insert_list_in_array (a : bool array) (l : int list) : unit =
+    match l with
+    | [] -> ()
+    | h :: t ->
+        a.(h) <- true;
+        insert_list_in_array a t
 
 (* Compute local automaton on alphabet [|0, n-1|] *)
 let of_lin_regex (lr : lin_regex) (n : int) : nfa =
@@ -56,7 +81,7 @@ let glushkov (re : regex) (n : int) : nfa =
 
 let delta_hat (aut : nfa) (i : int) (c : char) : bool array =
     let states = Array.make aut.state_c false in
-      Utils.insert_list_in_array states aut.delta.(i).(Char.code c);
+      insert_list_in_array states aut.delta.(i).(Char.code c);
       states
 
 let delta_hat_star (aut : nfa) (s : char list) : bool =
@@ -66,18 +91,18 @@ let delta_hat_star (aut : nfa) (s : char list) : bool =
         | h :: t ->
             let new_states = Array.make aut.state_c false in
               for i = 0 to aut.state_c - 1 do
-                if states.(i) then Utils.array_or (delta_hat aut i h) new_states
+                if states.(i) then array_or (delta_hat aut i h) new_states
               done;
-              if Utils.array_intersect new_states aut.finals then raise Final
+              if array_intersect new_states aut.finals then raise Final
               else begin
-                Utils.insert_list_in_array new_states aut.initials;
+                insert_list_in_array new_states aut.initials;
                 _explore new_states t
               end
     in
     let start_states = Array.make aut.state_c false in
       try
-        Utils.insert_list_in_array start_states aut.initials;
-        if Utils.array_intersect start_states aut.finals then raise Final;
+        insert_list_in_array start_states aut.initials;
+        if array_intersect start_states aut.finals then raise Final;
         _explore start_states s;
         false
       with Final -> true
