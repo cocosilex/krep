@@ -8,5 +8,7 @@ type bit_64_nfa = {
     delta : int array array; (* delta.(state).(char) = dst_bitmask *)
   }
 
+exception Final
+
 val bit_64_glushkov : regex -> int -> bit_64_nfa
 val bit_64_delta_hat_star : bit_64_nfa -> string -> bool

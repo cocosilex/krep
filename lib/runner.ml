@@ -1,5 +1,6 @@
 open Parser
 open Nfa_bit_64
+open Lazy_dfa_64
 open Nfa_bit_dynamic
 open Nfa_slow
 open Utils
@@ -17,16 +18,14 @@ let process_slow input (f : nfa -> char list -> bool) (aut : nfa) : unit =
       done
     with End_of_file -> ()
 
-let process_line_bit_64 (line : string) (f : bit_64_nfa -> string -> bool)
-    (aut : bit_64_nfa) : unit =
-    if f aut line then Printf.printf "%s\n%!" line else ()
+let process_line_bit_64 (line : string) (f : string -> bool) : unit =
+    if f line then Printf.printf "%s\n%!" line else ()
 
-let process_bit_64 input (f : bit_64_nfa -> string -> bool) (aut : bit_64_nfa) :
-    unit =
+let process_bit_64 input (f : string -> bool) : unit =
     try
       while true do
         let line = Stdlib.input_line input in
-          process_line_bit_64 line f aut
+          process_line_bit_64 line f
       done
     with End_of_file -> ()
 
@@ -56,8 +55,10 @@ let run_krep pattern file (slow : bool) (rpn : bool) =
         in
           if not slow then
             begin if letters_c < 62 then (
+              let cache = Lazy_dfa_64.b64_cache_create 100000 in
               let aut = Nfa_bit_64.bit_64_glushkov re letters_c in
-                process_bit_64 open_file Nfa_bit_64.bit_64_delta_hat_star aut;
+                process_bit_64 open_file
+                  (Lazy_dfa_64.bit_64_delta_hat_star_lazy aut cache);
                 Ok ())
             else
               let aut = Nfa_bit_dynamic.bit_dynamic_glushkov re letters_c in
