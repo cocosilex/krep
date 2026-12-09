@@ -6,25 +6,35 @@ open Lazy_dfa_dynamic
 open Nfa_slow
 open Utils
 
-let process_line (line : string) (f : string -> bool) : unit =
-    if f line then Printf.printf "%s\n%!" line else ()
+let process_line ?prefix (line : string) (f : string -> bool) : unit =
+    if f line then
+      match prefix with
+      | None -> Printf.printf "%s\n%!" line
+      | Some path -> Printf.printf "%s:%s\n%!" path line
 
-let process input (f : string -> bool) : unit =
+let process ?prefix input (f : string -> bool) : unit =
     try
       while true do
         let line = Stdlib.input_line input in
-          process_line line f
+          process_line ?prefix line f
       done
     with End_of_file -> ()
 
-let run_krep pattern file (slow : bool) (rpn : bool) =
+let rec process_rec (path : string) (f : string -> bool) : unit =
+    if Sys.is_directory path then
+      Sys.readdir path
+      |> Array.iter (fun entry -> process_rec (Filename.concat path entry) f)
+    else
+      let ic = Stdlib.open_in path in
+        Fun.protect
+          ~finally:(fun () -> Stdlib.close_in_noerr ic)
+          (fun () -> process ~prefix:path ic f)
+
+let run_krep pattern file (slow : bool) (rpn : bool) (recursive : bool) =
     try
       let re, letters_c =
           if not rpn then Parser.parse_infix pattern
           else Parser.parse_rpn pattern
-      in
-      let open_file =
-          match file with None -> Stdlib.stdin | Some s -> Stdlib.open_in s
       in
       let f =
           if not slow then
@@ -42,6 +52,17 @@ let run_krep pattern file (slow : bool) (rpn : bool) =
               fun line ->
                 Nfa_slow.delta_hat_star aut (Utils.string_to_list line)
       in
-        process open_file f;
+        begin match (file, recursive) with
+        | None, false -> process Stdlib.stdin f
+        | None, true -> process_rec "." f
+        | Some path, true -> process_rec path f
+        | Some path, false ->
+            let ic = Stdlib.open_in path in
+              Fun.protect
+                ~finally:(fun () -> Stdlib.close_in_noerr ic)
+                (fun () -> process ic f)
+        end;
         Ok ()
-    with Parsing_Error -> Error "[ERROR] Invalid regex."
+    with
+    | Parsing_Error -> Error "[ERROR] Invalid regex."
+    | Sys_error msg -> Error ("[ERROR] " ^ msg)

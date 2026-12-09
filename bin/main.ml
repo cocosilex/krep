@@ -17,6 +17,10 @@ let rpn_arg =
     let doc = "Use reverse polish notation instead of infix notation." in
       Arg.(value & flag & info [ "rpn"; "reverse-polish-notation" ] ~doc)
 
+let rec_arg =
+    let doc = "Allow for recursive directory traversal." in
+      Arg.(value & flag & info [ "r"; "recursive" ] ~doc)
+
 let cmd =
     let doc =
         "Search text using a regular expression, grep like using Glushkov \
@@ -26,7 +30,7 @@ let cmd =
     let term =
         Term.(
           const Krep.Runner.run_krep $ regex_arg $ input_arg $ slow_arg
-          $ rpn_arg)
+          $ rpn_arg $ rec_arg)
     in
       Cmd.v info term
 
