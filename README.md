@@ -1,6 +1,8 @@
 # krep
 krep is a grep like tool implemented in OCaml using Glushkov automatons.
 
+It uses bit-parralel operations by default (on OCaml ints) and lazy DFA, a simpler but slower version can be used with `--slow`.
+
 ## Build & Install
 Deps :
 - `ocaml` (opam)

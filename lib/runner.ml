@@ -2,6 +2,7 @@ open Parser
 open Nfa_bit_64
 open Lazy_dfa_64
 open Nfa_bit_dynamic
+open Lazy_dfa_dynamic
 open Nfa_slow
 open Utils
 
@@ -18,27 +19,14 @@ let process_slow input (f : nfa -> char list -> bool) (aut : nfa) : unit =
       done
     with End_of_file -> ()
 
-let process_line_bit_64 (line : string) (f : string -> bool) : unit =
+let process_line_bit (line : string) (f : string -> bool) : unit =
     if f line then Printf.printf "%s\n%!" line else ()
 
-let process_bit_64 input (f : string -> bool) : unit =
+let process_bit input (f : string -> bool) : unit =
     try
       while true do
         let line = Stdlib.input_line input in
-          process_line_bit_64 line f
-      done
-    with End_of_file -> ()
-
-let process_line_bit_dynamic (line : string)
-    (f : bit_dynamic_nfa -> string -> bool) (aut : bit_dynamic_nfa) : unit =
-    if f aut line then Printf.printf "%s\n%!" line else ()
-
-let process_bit_dynamic input (f : bit_dynamic_nfa -> string -> bool)
-    (aut : bit_dynamic_nfa) : unit =
-    try
-      while true do
-        let line = Stdlib.input_line input in
-          process_line_bit_dynamic line f aut
+          process_line_bit line f
       done
     with End_of_file -> ()
 
@@ -57,14 +45,15 @@ let run_krep pattern file (slow : bool) (rpn : bool) =
             begin if letters_c < 62 then (
               let cache = Lazy_dfa_64.b64_cache_create 100000 in
               let aut = Nfa_bit_64.bit_64_glushkov re letters_c in
-                process_bit_64 open_file
+                process_bit open_file
                   (Lazy_dfa_64.bit_64_delta_hat_star_lazy aut cache);
                 Ok ())
             else
+              let cache = Lazy_dfa_dynamic.bdynamic_cache_create 60000 in
               let aut = Nfa_bit_dynamic.bit_dynamic_glushkov re letters_c in
-                process_bit_dynamic open_file
-                  (Nfa_bit_dynamic.bit_dynamic_delta_hat_star letters_c)
-                  aut;
+                process_bit open_file
+                  (Lazy_dfa_dynamic.bit_dynamic_delta_hat_star_lazy letters_c
+                     aut cache);
                 Ok ()
             end
           else begin

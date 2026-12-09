@@ -1,6 +1,9 @@
 open Nfa_bit_dynamic
 
-type bit_dynamic_cache = { size : int; tbl : (int array * char, int array) Hashtbl.t }
+type bit_dynamic_cache = {
+    size : int;
+    tbl : (int array * char, int array) Hashtbl.t;
+  }
 
 val bdynamic_cache_create : int -> bit_dynamic_cache
 

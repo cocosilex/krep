@@ -34,8 +34,8 @@ let _bit_delta_hat (aut : bit_dynamic_nfa) (scratch : bitmask) (i : int)
     ignore (bor scratch aut.delta.(i).(256));
     scratch
 
-let bit_dynamic_delta_hat_star_lazy (n : int) (aut : bit_dynamic_nfa) (cache : bit_dynamic_cache)
-    (s : string) : bool =
+let bit_dynamic_delta_hat_star_lazy (n : int) (aut : bit_dynamic_nfa)
+    (cache : bit_dynamic_cache) (s : string) : bool =
     let state_c = n + 1 in
     let scratch = bzero state_c in
     let states = bzero state_c in
