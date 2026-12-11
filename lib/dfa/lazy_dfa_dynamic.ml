@@ -27,17 +27,14 @@ let bdynamic_cache_add (state : int array) (ch : char) (result : int array)
       let state_copy = Array.copy state in
         Hashtbl.add cache.tbl (state_copy, ch) result
 
-let _bit_delta_hat (aut : bit_dynamic_nfa) (scratch : bitmask) (i : int)
-    (c : char) : bitmask =
-    breset scratch;
-    ignore (bor scratch aut.delta.(i).(Char.code c));
-    ignore (bor scratch aut.delta.(i).(256));
-    scratch
+let[@inline] _bit_delta_hat (aut : bit_dynamic_nfa) (new_states : bitmask)
+    (i : int) (code : int) : unit =
+    ignore (bor new_states aut.delta.(i).(code));
+    ignore (bor new_states aut.delta.(i).(256))
 
 let bit_dynamic_delta_hat_star_lazy (n : int) (aut : bit_dynamic_nfa)
     (cache : bit_dynamic_cache) (s : string) : bool =
     let state_c = n + 1 in
-    let scratch = bzero state_c in
     let states = bzero state_c in
     let new_states = bzero state_c in
       try
@@ -46,23 +43,26 @@ let bit_dynamic_delta_hat_star_lazy (n : int) (aut : bit_dynamic_nfa)
 
         String.iter
           (fun c ->
-            breset new_states;
-            begin match bdynamic_cache_lookup states c cache with
-            | Some a -> ignore (bor new_states a)
-            | None ->
-                for i = 0 to aut.state_c - 1 do
-                  if b_is_active i states then
-                    ignore (bor new_states (_bit_delta_hat aut scratch i c))
-                done;
-                bdynamic_cache_add states c (bor new_states aut.initials) cache
-            end;
-            if b_is_non_empty_intersection new_states aut.finals then
-              raise Final
-            else begin
-              breset states;
-              ignore (bor states new_states);
-              ignore (bor states aut.initials)
-            end)
+            let code = Char.code c in
+              breset new_states;
+              begin match bdynamic_cache_lookup states c cache with
+              | Some a -> ignore (bor new_states a)
+              | None ->
+                  for i = 0 to aut.state_c - 1 do
+                    if b_is_active i states then
+                      _bit_delta_hat aut new_states i code
+                  done;
+                  bdynamic_cache_add states c
+                    (bor new_states aut.initials)
+                    cache
+              end;
+              if b_is_non_empty_intersection new_states aut.finals then
+                raise Final
+              else begin
+                breset states;
+                ignore (bor states new_states);
+                ignore (bor states aut.initials)
+              end)
           s;
         false
       with Final -> true
