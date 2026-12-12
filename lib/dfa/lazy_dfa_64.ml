@@ -17,33 +17,35 @@ let b64_cache_add (state : int) (ch : char) (result : int)
     end
     else Hashtbl.add cache.tbl (state, ch) result
 
-let _bit_delta_hat (aut : bit_64_nfa) (i : int) (code : int) : int =
+let[@inline] _bit_delta_hat (aut : bit_64_nfa) (i : int) (code : int) : int =
     aut.delta.(i).(code) lor aut.delta.(i).(256)
 
 let bit_64_delta_hat_star_lazy (aut : bit_64_nfa) (cache : bit_64_cache)
     (s : string) : bool =
     let states = ref 0 in
+    let new_states = ref 0 in
       try
         states := !states lor aut.initials;
         if !states land aut.finals <> 0 then raise Final;
 
         String.iter
           (fun c ->
-            let code = Char.code c in
-            let new_states = ref 0 in
-              begin match b64_cache_lookup !states c cache with
-              | Some i -> new_states := i
-              | None ->
+            new_states := 0;
+            begin match b64_cache_lookup !states c cache with
+            | Some i -> new_states := i
+            | None ->
+                let code = Char.code c in
                   for i = 0 to aut.state_c - 1 do
                     if !states land (1 lsl i) <> 0 then
                       new_states := !new_states lor _bit_delta_hat aut i code
                   done;
-                  b64_cache_add !states c (!new_states lor aut.initials) cache
-              end;
-              if !new_states land aut.finals <> 0 then raise Final
-              else begin
-                states := !new_states lor aut.initials
-              end)
+                  new_states := !new_states lor aut.initials;
+                  b64_cache_add !states c !new_states cache
+            end;
+            if !new_states land aut.finals <> 0 then raise Final
+            else begin
+              states := !new_states
+            end)
           s;
         false
       with Final -> true
