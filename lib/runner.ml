@@ -39,7 +39,7 @@ let run_krep pattern file (slow : bool) (rpn : bool) (recursive : bool) =
       let f =
           if not slow then
             if letters_c < 62 then
-              let cache = Lazy_dfa_64.b64_cache_create 100000 in
+              let cache = Lazy_dfa_64.b64_cache_create in
               let aut = Nfa_bit_64.bit_64_glushkov re letters_c in
                 Lazy_dfa_64.bit_64_delta_hat_star_lazy aut cache
             else

@@ -20,7 +20,7 @@ let[@inline] hash (seed : int) (state : int) (code : int) : int =
     let h = h * -46588952805535 in
       h lxor (h lsr 27)
 
-let b64_cache_create (n : int) : bit_64_cache =
+let b64_cache_create : bit_64_cache =
     let rng = Random.State.make_self_init () in
     let seed = Random.State.bits rng in
     let cap = 1 lsl 20 in
@@ -40,7 +40,6 @@ let b64_cache_reset (cache : bit_64_cache) : unit =
     cache.count <- 0;
     Array.fill cache.codes 0 (Array.length cache.codes) (-1)
 
-(* -1 is not found, any positive int is found *)
 let b64_cache_lookup (state : int) (code : int) (cache : bit_64_cache) :
     int option =
     let start = hash cache.seed state code land cache.mask in
