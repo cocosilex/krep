@@ -5,30 +5,7 @@ open Nfa_bit_dynamic
 open Lazy_dfa_dynamic
 open Nfa_slow
 open Utils
-
-let process_line ?prefix (line : string) (f : string -> bool) : unit =
-    if f line then
-      match prefix with
-      | None -> Printf.printf "%s\n%!" line
-      | Some path -> Printf.printf "%s:%s\n%!" path line
-
-let process ?prefix input (f : string -> bool) : unit =
-    try
-      while true do
-        let line = Stdlib.input_line input in
-          process_line ?prefix line f
-      done
-    with End_of_file -> ()
-
-let rec process_rec (path : string) (f : string -> bool) : unit =
-    if Sys.is_directory path then
-      Sys.readdir path
-      |> Array.iter (fun entry -> process_rec (Filename.concat path entry) f)
-    else
-      let ic = Stdlib.open_in path in
-        Fun.protect
-          ~finally:(fun () -> Stdlib.close_in_noerr ic)
-          (fun () -> process ~prefix:path ic f)
+open Read_file
 
 let run_krep pattern file (slow : bool) (rpn : bool) (recursive : bool) =
     try
@@ -53,14 +30,14 @@ let run_krep pattern file (slow : bool) (rpn : bool) (recursive : bool) =
                 Nfa_slow.delta_hat_star aut (Utils.string_to_list line)
       in
         begin match (file, recursive) with
-        | None, false -> process Stdlib.stdin f
-        | None, true -> process_rec "." f
-        | Some path, true -> process_rec path f
+        | None, false -> Read_file.process Stdlib.stdin f
+        | None, true -> Read_file.process_rec "." f
+        | Some path, true -> Read_file.process_rec path f
         | Some path, false ->
             let ic = Stdlib.open_in path in
               Fun.protect
                 ~finally:(fun () -> Stdlib.close_in_noerr ic)
-                (fun () -> process ic f)
+                (fun () -> Read_file.process ic f)
         end;
         Ok ()
     with
