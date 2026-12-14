@@ -40,13 +40,15 @@ let process ?prefix ?(is_binary = false) input (f : string -> bool) : unit =
     | Binay_Match -> Printf.printf "%!"
 
 let rec process_rec (path : string) (f : string -> bool) : unit =
-    if not (Sys.file_exists path) then ()
-    else if Sys.is_directory path then
-      Sys.readdir path
-      |> Array.iter (fun entry -> process_rec (Filename.concat path entry) f)
-    else
-      let is_binary = has_binary_head path 10 in
-      let ic = Stdlib.open_in path in
-        Fun.protect
-          ~finally:(fun () -> Stdlib.close_in_noerr ic)
-          (fun () -> process ~prefix:path ~is_binary ic f)
+    try
+      if not (Sys.file_exists path) then ()
+      else if Sys.is_directory path then
+        Sys.readdir path
+        |> Array.iter (fun entry -> process_rec (Filename.concat path entry) f)
+      else
+        let is_binary = has_binary_head path 10 in
+        let ic = Stdlib.open_in path in
+          Fun.protect
+            ~finally:(fun () -> Stdlib.close_in_noerr ic)
+            (fun () -> process ~prefix:path ~is_binary ic f)
+    with Sys_error msg -> emit_line ?prefix:(Some path) (" " ^ msg)
